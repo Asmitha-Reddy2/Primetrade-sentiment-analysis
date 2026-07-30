@@ -1,95 +1,98 @@
-# Trader Performance vs Market Sentiment Analysis
+# 📊 Trader Performance vs. Market Sentiment Analysis
 
-## Objective
-Analyze how market sentiment (Fear vs Greed) relates to trader behavior and performance on Hyperliquid, with the goal of identifying actionable insights that can inform trading strategies.
+![Python](https://img.shields.io/badge/python-3.x-blue)
+![Jupyter](https://img.shields.io/badge/notebook-Jupyter-orange)
+![Status](https://img.shields.io/badge/status-analysis%20complete-brightgreen)
 
----
+An exploratory data analysis of how Bitcoin market sentiment (Fear vs. Greed) relates to trader behavior and performance on Hyperliquid, based on data provided by Primetrade.ai.
+
+## Table of Contents
+- [Why This Project Exists](#why-this-project-exists)
+- [Datasets](#datasets)
+- [Methodology](#methodology)
+- [Key Findings](#key-findings)
+- [Project Structure](#project-structure)
+- [Installation](#installation)
+- [Running the Analysis](#running-the-analysis)
+- [Limitations](#limitations)
+- [Troubleshooting](#troubleshooting)
+- [License](#license)
+
+## Why This Project Exists
+
+Market sentiment is widely believed to influence trading behavior, but that relationship is rarely tested against real trade-level data. This project pairs a daily Fear/Greed sentiment index with historical Hyperliquid trade records to see whether sentiment regimes actually correspond to measurable differences in trader activity and performance — and to practice the full applied-analytics workflow: cleaning, feature engineering, aggregation, and insight generation with pandas.
 
 ## Datasets
 
-### 1. Bitcoin Market Sentiment (Fear/Greed)
-- Columns: Date, Classification
-- Sentiment classified as `Fear` or `Greed`
-- Source: Provided by Primetrade.ai
-
-### 2. Historical Trader Data (Hyperliquid)
-- Fields include: Account, Symbol, Execution Price, Size, Side, Time, Closed PnL, etc.
-- Covers historical trade-level activity for multiple traders
-
----
+| Dataset | Contents | Source |
+|---|---|---|
+| `Data/fear_greed_index.csv` | Daily date + Fear/Greed classification | Provided by Primetrade.ai |
+| `Data/historical_data.csv` | Trade-level records (account, symbol, price, size, side, time, closed PnL) | Hyperliquid |
 
 ## Methodology
 
-### Data Preparation
-- Loaded both datasets using pandas
-- Checked dataset dimensions, missing values, and duplicates
-- Converted timestamps to datetime format
-- Aggregated trader data to daily level
-- Aligned both datasets on date for analysis
+**Data preparation.** Load both datasets, check for missing values and duplicates, convert timestamps, aggregate trades to a daily level, and align both datasets by date.
 
-### Feature Engineering
-Key metrics derived:
-- Daily PnL per trader
-- Win rate (percentage of profitable trades)
-- Number of trades per day
-- Average trade size
-- Long/Short trade ratio
-- Trade frequency per account
+**Feature engineering.** Derive daily PnL per trader, win rate, trade count, average trade size, and long/short ratio. Sentiment is encoded as `Fear = 0`, `Greed = 1`.
 
-Sentiment was encoded as:
-- `Fear = 0`
-- `Greed = 1`
+**Analysis.** Compare performance and behavior across sentiment regimes and trader segments (frequent vs. infrequent, consistent vs. inconsistent).
 
----
+## Key Findings
+- PnL is more volatile during Fear periods; median performance tends to be stronger during Greed.
+- Trade frequency and trade-size variability both increase during Fear, without a corresponding improvement in win rate.
+- Frequent traders adapt more consistently across sentiment regimes than infrequent traders.
 
-## Analysis & Insights
+Full reasoning and charts are in [`notebooks/analysis.ipynb`](notebooks/analysis.ipynb).
 
-### Performance vs Sentiment
-- Trader PnL shows higher volatility during Fear periods
-- Median performance is generally stronger or more stable during Greed regimes
-- Win rates do not significantly improve during Fear despite increased activity
+## Project Structure
 
-### Behavioral Changes
-- Traders tend to increase trade frequency during Fear
-- Trade sizes are more variable during Fear regimes
-- Frequent traders adapt better across sentiment regimes than infrequent traders
+```
+.
+├── Data/
+│   ├── fear_greed_index.csv     # Daily sentiment classification
+│   └── historical_data.csv      # Hyperliquid trade-level data (~45 MB)
+├── notebooks/
+│   └── analysis.ipynb           # Full data prep, feature engineering, and analysis
+├── requirements.txt
+└── README.md
+```
 
-### Trader Segments
-- Frequent vs infrequent traders
-- Consistent vs inconsistent performers
-- High activity traders show more stable outcomes across regimes
+## Installation
 
----
+**Requirements:** Python 3.x, Jupyter Notebook.
 
-## Strategy Recommendations
+```bash
+git clone https://github.com/Asmitha-Reddy2/Primetrade-sentiment-analysis.git
+cd Primetrade-sentiment-analysis
+python -m venv venv
+venv\Scripts\activate      # Windows
+source venv/bin/activate   # macOS/Linux
+pip install pandas numpy matplotlib seaborn jupyter
+```
 
-### Strategy 1: Risk Adjustment During Fear
-During Fear regimes, reduce average trade size—especially for high-frequency traders—to limit drawdown risk without exiting the market entirely.
+Note: `requirements.txt` is currently empty — install the packages above directly, or populate the file yourself with `pip freeze > requirements.txt` after installing.
 
-### Strategy 2: Sentiment-Based Participation Filtering
-Infrequent traders should prioritize participation during Greed regimes, while frequent traders can remain active across regimes with adjusted risk exposure.
+## Running the Analysis
 
----
+```bash
+jupyter notebook notebooks/analysis.ipynb
+```
+
+Run all cells in order — later cells depend on the aggregated dataframes built earlier in the notebook.
 
 ## Limitations
-- Leverage-based analysis was limited due to incomplete leverage data
-- Results are based on historical patterns and do not guarantee future performance
+- Leverage-based analysis was limited due to incomplete leverage data.
+- Findings are based on historical patterns only and are not predictive of future performance.
+- This is exploratory analysis, not a trained predictive model.
 
----
+## Troubleshooting
 
-## How to Run
+| Symptom | Likely Cause |
+|---|---|
+| Notebook is slow to load/run | `historical_data.csv` is ~45 MB — allow extra time for `pandas.read_csv` |
+| `FileNotFoundError` for a CSV | Run Jupyter from the repository root so relative paths resolve correctly |
+| Missing package errors | Re-run the `pip install` command under Installation |
 
-1. Clone the repository
-2. Create a virtual environment (optional but recommended)
-3. Install dependencies:
-   ```bash
-   pip install pandas numpy matplotlib seaborn
+## License
 
----
-
-## Tools & Environment
-- Python 3.x
-- pandas, numpy, matplotlib
-- Jupyter Notebook
-- OS: Windows 11
-
+No license file is currently included in this repository — all rights reserved by default.
